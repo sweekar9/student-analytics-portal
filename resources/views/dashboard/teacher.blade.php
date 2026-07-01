@@ -1,10 +1,23 @@
 @extends('layouts.app')
-@section('title', ucfirst('teacher').' Dashboard')
+@section('title', 'Teacher dashboard')
 @section('content')
-    <h1>{{ ucfirst(auth()->user()->name) }} · teacher dashboard</h1>
-    <p style="color:var(--muted)">Role-based landing page. Data widgets are wired up in later modules.</p>
-    <div class="grid">
-        <div class="card"><h3>Role</h3><div class="num" style="font-size:20px">teacher</div></div>
-        <div class="card"><h3>Access</h3><div style="font-size:14px;color:var(--muted)">Scoped by role-based middleware</div></div>
-    </div>
+<h1>Teacher overview</h1>
+<div class="grid">
+    <div class="card"><h3>Students</h3><div class="num">{{ $studentCount }}</div></div>
+    <div class="card"><h3>Submissions to grade</h3><div class="num {{ $toGrade ? 'pill-warn':'' }}">{{ $toGrade }}</div></div>
+    <div class="card"><h3>Exams (next 14 days)</h3><div class="num">{{ $upcomingExams->count() }}</div></div>
+</div>
+<div class="card" style="margin-top:18px">
+    <h3 style="color:var(--muted)">Upcoming exams</h3>
+    <table>
+        <thead><tr><th>Date</th><th>Subject</th><th>Exam</th><th>Class</th></tr></thead>
+        <tbody>
+        @forelse($upcomingExams as $e)
+            <tr><td>{{ $e->exam_date->format('d M') }}</td><td>{{ $e->subject->name }}</td><td>{{ $e->name }}</td><td>{{ $e->schoolClass->label }}</td></tr>
+        @empty
+            <tr><td colspan="4" style="color:var(--muted)">Nothing scheduled.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+</div>
 @endsection

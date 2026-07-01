@@ -5,6 +5,8 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
@@ -34,4 +36,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
     Route::get('/exams/{exam}', [ExamController::class, 'show'])
         ->middleware('role:admin,teacher')->name('exams.show');
+
+    // Report cards
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/{student}', [ReportController::class, 'show'])->name('reports.show');
+    Route::get('/reports/{student}/download', [ReportController::class, 'download'])->name('reports.download');
+
+    // Notifications / alerts
+    Route::get('/alerts', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/alerts/read', [NotificationController::class, 'markAllRead'])->name('notifications.read');
 });

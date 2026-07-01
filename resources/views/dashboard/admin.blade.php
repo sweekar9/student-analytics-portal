@@ -1,10 +1,30 @@
 @extends('layouts.app')
-@section('title', ucfirst('admin').' Dashboard')
+@section('title', 'Admin dashboard')
 @section('content')
-    <h1>{{ ucfirst(auth()->user()->name) }} · admin dashboard</h1>
-    <p style="color:var(--muted)">Role-based landing page. Data widgets are wired up in later modules.</p>
-    <div class="grid">
-        <div class="card"><h3>Role</h3><div class="num" style="font-size:20px">admin</div></div>
-        <div class="card"><h3>Access</h3><div style="font-size:14px;color:var(--muted)">Scoped by role-based middleware</div></div>
-    </div>
+<h1>Administrator overview</h1>
+<div class="grid">
+    <div class="card"><h3>Students</h3><div class="num">{{ $studentCount }}</div></div>
+    <div class="card"><h3>Classes</h3><div class="num">{{ $classCount }}</div></div>
+    <div class="card"><h3>Exams</h3><div class="num">{{ $examCount }}</div></div>
+    <div class="card"><h3>Avg attendance</h3><div class="num {{ $avgAttendance < 75 ? 'pill-bad':'pill-ok' }}">{{ $avgAttendance }}%</div></div>
+</div>
+<div class="card" style="margin-top:18px">
+    <h3 style="color:var(--muted)">Average score by subject</h3>
+    <canvas id="subjects" height="90"></canvas>
+</div>
 @endsection
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('subjects'), {
+    type: 'bar',
+    data: {
+        labels: @json($subjectLabels),
+        datasets: [{ label:'Avg %', data:@json($subjectAverages), backgroundColor:'#38bdf8' }]
+    },
+    options: { scales:{ y:{min:0,max:100,ticks:{color:'#94a3b8'},grid:{color:'#1e293b'}},
+                        x:{ticks:{color:'#94a3b8'},grid:{color:'#1e293b'}} },
+               plugins:{ legend:{labels:{color:'#e2e8f0'}} } }
+});
+</script>
+@endpush
